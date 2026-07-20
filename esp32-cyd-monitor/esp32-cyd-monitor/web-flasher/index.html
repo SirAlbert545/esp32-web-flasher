@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYD Monitor — Flash Tool</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:        #0B0D0A;
+    --panel:     #14170F;
+    --line:      #2A2F20;
+    --amber:     #F2B705;
+    --amber-dim: #8C6F0A;
+    --green:     #7CFC6E;
+    --text:      #E9E7DD;
+    --dim:       #8B8F7E;
+    --red:       #FF6B5E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1a1e12 0%, var(--bg) 60%);
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:48px 20px 80px;
+  }
+  .wrap{width:100%;max-width:640px;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--amber-dim);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 8px 1px var(--amber);
+  }
+
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:34px;
+    line-height:1.15;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--amber);}
+
+  .sub{
+    color:var(--dim);
+    font-size:14px;
+    line-height:1.6;
+    margin:0 0 36px;
+    max-width:52ch;
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:26px 26px 24px;
+    margin-bottom:22px;
+    position:relative;
+  }
+  .panel::before{
+    content:attr(data-tag);
+    position:absolute;
+    top:-9px; left:18px;
+    background:var(--bg);
+    padding:0 8px;
+    font-size:10px;
+    letter-spacing:.14em;
+    color:var(--amber-dim);
+    text-transform:uppercase;
+  }
+
+  .step{
+    display:flex;
+    gap:14px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--text);
+  }
+  .step:last-child{border-bottom:none;}
+  .step .n{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    color:var(--amber);
+    min-width:20px;
+  }
+  .step code, .sub code, .note code{
+    background:#1D2116;
+    border:1px solid var(--line);
+    color:var(--green);
+    padding:1px 6px;
+    border-radius:4px;
+    font-size:12.5px;
+  }
+  .step a{color:var(--amber); text-decoration:none; border-bottom:1px dotted var(--amber-dim);}
+
+  .flash-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .flash-copy{font-size:13px; color:var(--dim); max-width:34ch;}
+
+  esp-web-install-button{
+    --esp-tools-button-color: var(--bg);
+    --esp-tools-button-text-color: var(--amber);
+  }
+  esp-web-install-button::part(button){
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:.02em;
+    background:var(--amber);
+    color:#161A0F;
+    border:none;
+    padding:12px 22px;
+    border-radius:7px;
+    cursor:pointer;
+  }
+
+  .status-console{
+    margin-top:18px;
+    background:#0A0C07;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:14px 16px;
+    font-size:12px;
+    color:var(--green);
+    min-height:20px;
+  }
+  .status-console .prompt{color:var(--amber-dim);}
+  .status-console .cursor{
+    display:inline-block;width:7px;height:13px;
+    background:var(--green);
+    margin-left:2px;
+    animation:blink 1s steps(1) infinite;
+    vertical-align:middle;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .note{
+    font-size:12.5px;
+    color:var(--dim);
+    line-height:1.6;
+  }
+  .note strong{color:var(--text);}
+
+  .unsupported{
+    display:none;
+    background:#241110;
+    border:1px solid #4a2320;
+    color:var(--red);
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:13px;
+    margin-bottom:22px;
+  }
+
+  footer{
+    color:var(--dim);
+    font-size:11px;
+    text-align:center;
+    margin-top:40px;
+    letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">web serial · no install required</div>
+  <h1>Flash your <span>CYD</span> monitor<br>straight from Chrome.</h1>
+  <p class="sub">Plug in the board over USB, hit connect, and this page writes the firmware directly — no PlatformIO, no drivers to configure, no IDE.</p>
+
+  <div class="unsupported" id="unsupported">
+    Your browser doesn't support Web Serial. Open this page in <strong>Chrome</strong> or <strong>Edge</strong> on desktop instead.
+  </div>
+
+  <div class="panel" data-tag="before you start">
+    <div class="step"><span class="n">01</span><div>Connect the CYD to your computer with a <strong>data-capable</strong> USB-C or micro-USB cable (charge-only cables won't show up as a serial port).</div></div>
+    <div class="step"><span class="n">02</span><div>If your OS hasn't seen this board before, install the <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP210x USB driver</a> (most CYD boards use it).</div></div>
+    <div class="step"><span class="n">03</span><div>Some CYD boards need the <strong>BOOT</strong> button held while the flash begins — if the connect dialog can't find your device, hold <code>BOOT</code>, tap <code>RST</code>, then release <code>BOOT</code> once it starts.</div></div>
+  </div>
+
+  <div class="panel" data-tag="flash">
+    <div class="flash-row">
+      <div class="flash-copy">One click: connect, erase, write, and reboot into the monitor.</div>
+      <esp-web-install-button id="installBtn" manifest="./manifest.json">
+        <span slot="unsupported">Not supported in this browser.</span>
+        <span slot="not-allowed">Web Serial isn't available on this page.</span>
+      </esp-web-install-button>
+    </div>
+    <div class="status-console" id="console">
+      <span class="prompt">&gt;</span> waiting for connection<span class="cursor"></span>
+    </div>
+  </div>
+
+  <p class="note">
+    After flashing, the screen will show <strong>"Waiting for host connection..."</strong> — that's expected. Run the host script (<code>host/monitor.py</code>) on this computer to start sending it live CPU / RAM / GPU / weather data. Full instructions are in the project's <code>README.md</code>.
+  </p>
+
+  <footer>ESP32 CYD SYSTEM MONITOR — FLASHED VIA WEB SERIAL</footer>
+</div>
+
+<script>
+  if (!('serial' in navigator)) {
+    document.getElementById('unsupported').style.display = 'block';
+  }
+  const btn = document.getElementById('installBtn');
+  const consoleEl = document.getElementById('console');
+  const log = (msg) => {
+    consoleEl.innerHTML = '<span class="prompt">&gt;</span> ' + msg + '<span class="cursor"></span>';
+  };
+  btn.addEventListener('state-changed', (ev) => {
+    const s = ev.detail;
+    if (!s || !s.state) return;
+    if (s.state === 'initializing') log('connecting to device...');
+    else if (s.state === 'preparing') log('preparing installation...');
+    else if (s.state === 'erasing') log('erasing flash...');
+    else if (s.state === 'writing') log(`writing firmware... ${s.details && s.details.percentage ? s.details.percentage + '%' : ''}`);
+    else if (s.state === 'finished') log('done — rebooting board.');
+    else if (s.state === 'error') log('error: ' + (s.message || 'flashing failed'));
+  });
+</script>
+</body>
+</html>

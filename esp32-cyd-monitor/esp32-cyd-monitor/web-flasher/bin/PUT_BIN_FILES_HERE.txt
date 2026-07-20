@@ -1,0 +1,9 @@
+Put the 4 compiled firmware files here before using web-flasher/index.html:
+
+  bootloader.bin
+  partitions.bin
+  boot_app0.bin
+  firmware.bin
+
+See the "Web flashing" section of the main README.md for exactly where
+PlatformIO puts these after a build, and where boot_app0.bin comes from.

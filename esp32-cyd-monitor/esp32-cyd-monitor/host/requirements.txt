@@ -1,0 +1,6 @@
+psutil>=5.9
+pyserial>=3.5
+requests>=2.31
+
+# Optional, only needed for NVIDIA GPU usage readout:
+# pip install nvidia-ml-py3
